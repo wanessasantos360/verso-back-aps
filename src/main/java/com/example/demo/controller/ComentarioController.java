@@ -13,6 +13,7 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.ResponseStatus;
 import org.springframework.web.bind.annotation.RestController;
 
+import java.time.LocalDateTime;
 import java.util.List;
 
 @RestController
@@ -38,6 +39,7 @@ public class ComentarioController {
 	@PostMapping
 	@ResponseStatus(HttpStatus.CREATED)
 	public ComentarioModel salvar(@RequestBody ComentarioModel comentario) {
+		comentario.setDataComentario(LocalDateTime.now());
 		return comentarioService.salvar(comentario);
 	}
 
