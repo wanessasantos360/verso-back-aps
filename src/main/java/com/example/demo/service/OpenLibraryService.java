@@ -4,23 +4,30 @@ import com.example.demo.dto.LivroBuscaResponseDTO;
 import com.example.demo.dto.OpenLibraryResponseDTO;
 import org.springframework.http.HttpHeaders;
 import org.springframework.http.HttpStatus;
+import org.springframework.http.client.SimpleClientHttpRequestFactory;
 import org.springframework.stereotype.Service;
+import org.springframework.web.client.ResourceAccessException;
 import org.springframework.web.client.RestClientException;
 import org.springframework.web.client.RestTemplate;
 import org.springframework.web.server.ResponseStatusException;
 import org.springframework.web.util.UriComponentsBuilder;
 
+import java.net.SocketTimeoutException;
 import java.net.URI;
+import java.time.Duration;
+import java.time.Instant;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
+import java.util.concurrent.ConcurrentHashMap;
 
 @Service
 public class OpenLibraryService {
 
     private static final String BASE_URL = "https://openlibrary.org";
     private static final String USER_AGENT = "Verso/1.0 (contato: seuemail@exemplo.com)";
+    private static final Duration CACHE_DURACAO = Duration.ofMinutes(10);
 
     private static final Map<String, String> TRADUCOES_TAGS = Map.of(
             "fantasia", "fantasy",
@@ -34,9 +41,14 @@ public class OpenLibraryService {
     );
 
     private final RestTemplate restTemplate;
+    private final Map<String, List<LivroBuscaResponseDTO>> cache = new ConcurrentHashMap<>();
+    private final Map<String, Instant> cacheSalvoEm = new ConcurrentHashMap<>();
 
     public OpenLibraryService() {
-        this.restTemplate = new RestTemplate();
+        SimpleClientHttpRequestFactory factory = new SimpleClientHttpRequestFactory();
+        factory.setConnectTimeout(Duration.ofSeconds(3));
+        factory.setReadTimeout(Duration.ofSeconds(10));
+        this.restTemplate = new RestTemplate(factory);
         restTemplate.getInterceptors().add((request, body, execution) -> {
             request.getHeaders().set(HttpHeaders.USER_AGENT, USER_AGENT);
             return execution.execute(request, body);
@@ -64,6 +76,15 @@ public class OpenLibraryService {
         }
 
         String termoLimpo = termo.trim();
+        String chaveCache = tipoBusca + ":" + termoLimpo.toLowerCase(Locale.ROOT);
+        Instant salvoEm = cacheSalvoEm.get(chaveCache);
+        if (salvoEm != null && salvoEm.isAfter(Instant.now().minus(CACHE_DURACAO))) {
+            List<LivroBuscaResponseDTO> emCache = cache.get(chaveCache);
+            if (emCache != null) {
+                return emCache;
+            }
+        }
+
         String consulta = termoLimpo;
 
         if (tipoBusca.equals("tag")) {
@@ -76,12 +97,13 @@ public class OpenLibraryService {
             consulta = "subject:" + nomeTag;
         }
 
-       
+        String parametroBusca = tipoBusca.equals("tag") ? "q" : "title";
+
         URI uri = UriComponentsBuilder.fromUriString(BASE_URL)
                 .path("/search.json")
-                .queryParam("q", consulta)
+                .queryParam(parametroBusca, consulta)
                 .queryParam("fields", "key,title,author_name,cover_i,isbn,first_publish_year")
-                .queryParam("limit", 20)
+                .queryParam("limit", tipoBusca.equals("titulo") ? 10 : 20)
                 .build()
                 .encode()
                 .toUri();
@@ -105,8 +127,26 @@ public class OpenLibraryService {
                 }
             }
 
+            if (!resultados.isEmpty()) {
+                cache.put(chaveCache, resultados);
+                cacheSalvoEm.put(chaveCache, Instant.now());
+            }
+
             return resultados;
 
+        } catch (ResourceAccessException e) {
+            if (e.getCause() instanceof SocketTimeoutException) {
+                throw new ResponseStatusException(
+                        HttpStatus.GATEWAY_TIMEOUT,
+                        "A Open Library não respondeu a tempo",
+                        e
+                );
+            }
+            throw new ResponseStatusException(
+                    HttpStatus.BAD_GATEWAY,
+                    "Não foi possível consultar o Open Library",
+                    e
+            );
         } catch (RestClientException e) {
             throw new ResponseStatusException(
                     HttpStatus.BAD_GATEWAY,
