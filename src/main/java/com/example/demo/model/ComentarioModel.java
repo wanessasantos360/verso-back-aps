@@ -31,6 +31,8 @@ public class ComentarioModel {
 	@Column(nullable = false)
 	private String texto;
 
+	private String autor;
+
 	private Integer nota;
 
 	@Column(name = "data_comentario")
