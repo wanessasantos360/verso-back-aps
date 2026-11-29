@@ -37,7 +37,6 @@ public class OpenLibraryService {
 
     public OpenLibraryService() {
         this.restTemplate = new RestTemplate();
-        // Envia o User-Agent exigido pelo Open Library em toda chamada.
         restTemplate.getInterceptors().add((request, body, execution) -> {
             request.getHeaders().set(HttpHeaders.USER_AGENT, USER_AGENT);
             return execution.execute(request, body);

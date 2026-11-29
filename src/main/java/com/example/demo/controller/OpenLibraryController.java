@@ -16,7 +16,6 @@ public class OpenLibraryController {
         this.openLibraryService = openLibraryService;
     }
 
-    // Mantém a rota antiga; tipo decide título (padrão) ou tag.
     @GetMapping
     public List<LivroBuscaResponseDTO> buscarLivros(
             @RequestParam String q,
