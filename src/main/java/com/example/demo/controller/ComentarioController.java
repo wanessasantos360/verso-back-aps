@@ -1,6 +1,7 @@
 package com.example.demo.controller;
 
 import com.example.demo.model.ComentarioModel;
+import com.example.demo.model.LivroModel;
 import com.example.demo.service.ComentarioService;
 import org.springframework.http.HttpStatus;
 import org.springframework.web.bind.annotation.DeleteMapping;
@@ -31,20 +32,27 @@ public class ComentarioController {
 		return comentarioService.listar();
 	}
 
+	@GetMapping("/livro/{livroId}")
+	public List<ComentarioModel> listarPorLivro(@PathVariable Long livroId) {
+		return comentarioService.listarPorLivro(livroId);
+	}
+
 	@GetMapping("/{id}")
 	public ComentarioModel buscarPorId(@PathVariable Long id) {
 		return comentarioService.buscarPorId(id);
 	}
 
-	@PostMapping
+	@PostMapping("/livro/{livroId}")
 	@ResponseStatus(HttpStatus.CREATED)
-	public ComentarioModel salvar(@RequestBody ComentarioModel comentario) {
+	public ComentarioModel salvar(@PathVariable Long livroId, @RequestBody ComentarioModel comentario) {
+		comentario.setLivro(referenciaLivro(livroId));
 		comentario.setDataComentario(LocalDateTime.now());
 		return comentarioService.salvar(comentario);
 	}
 
-	@PutMapping("/{id}")
-	public ComentarioModel atualizar(@PathVariable Long id, @RequestBody ComentarioModel comentario) {
+	@PutMapping("/{id}/livro/{livroId}")
+	public ComentarioModel atualizar(@PathVariable Long id, @PathVariable Long livroId, @RequestBody ComentarioModel comentario) {
+		comentario.setLivro(referenciaLivro(livroId));
 		return comentarioService.atualizar(id, comentario);
 	}
 
@@ -52,6 +60,12 @@ public class ComentarioController {
 	@ResponseStatus(HttpStatus.NO_CONTENT)
 	public void excluir(@PathVariable Long id) {
 		comentarioService.excluir(id);
+	}
+
+	private LivroModel referenciaLivro(Long livroId) {
+		LivroModel livro = new LivroModel();
+		livro.setId(livroId);
+		return livro;
 	}
 
 }
