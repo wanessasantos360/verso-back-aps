@@ -29,7 +29,7 @@ public class LivroModel {
     @Column(nullable = false)
     private String autor;
 
-    @Column(nullable = false)
+    @Column(nullable = false, columnDefinition = "TEXT")
     private String capa;
 
     @Column(columnDefinition = "TEXT")
