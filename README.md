@@ -44,3 +44,35 @@ Para conferir o endpoint de comentários, em outro terminal:
 Invoke-RestMethod -Method Post -Uri http://localhost:8080/comentarios -ContentType "application/json" -Body '{"texto":"Muito bom","nota":9,"dataComentario":"2026-11-22T22:22:00"}'
 Invoke-RestMethod -Method Get -Uri http://localhost:8080/comentarios
 ```
+
+## Docker
+
+O `docker-compose.yml` sobe a API e um PostgreSQL em containers. O banco é criado automaticamente e os dados ficam no volume nomeado `pgdata`.
+
+```powershell
+docker compose up --build
+```
+
+A API fica em `http://localhost:8080` e o Swagger em `http://localhost:8080/docs`. Para parar:
+
+```powershell
+docker compose down
+```
+
+Para parar e apagar também os dados do banco:
+
+```powershell
+docker compose down -v
+```
+
+O Compose usa variáveis próprias, independentes do `.env` usado localmente. Os valores padrão estão no `docker-compose.yml` e podem ser sobrescritos no `.env`:
+
+```properties
+POSTGRES_DB=verso
+POSTGRES_USER=verso
+POSTGRES_PASSWORD=verso
+API_PORT=8080
+JPA_DDL_AUTO=update
+```
+
+A imagem da API é multi-stage, roda como usuário não-root e usa `DB_URL` apontando para o serviço `db` (não para `localhost`).
