@@ -7,7 +7,6 @@ import lombok.Setter;
 
 import java.util.List;
 
-// Desenho simples do JSON devolvido pelo /search.json do Open Library.
 @Getter
 @Setter
 @JsonIgnoreProperties(ignoreUnknown = true)
