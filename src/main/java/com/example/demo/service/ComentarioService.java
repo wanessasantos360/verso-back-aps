@@ -43,6 +43,9 @@ public class ComentarioService {
 	public ComentarioModel atualizar(Long id, ComentarioModel comentario) {
 		ComentarioModel existente = buscarPorId(id);
 		existente.setTexto(comentario.getTexto());
+		if (comentario.getAutor() != null) {
+			existente.setAutor(comentario.getAutor());
+		}
 		existente.setNota(comentario.getNota());
 		existente.setDataComentario(comentario.getDataComentario());
 		existente.setLivro(buscarLivro(idDoLivro(comentario)));
