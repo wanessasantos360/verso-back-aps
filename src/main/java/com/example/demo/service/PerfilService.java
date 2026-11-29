@@ -71,6 +71,17 @@ public class PerfilService {
     }
 
     @Transactional
+    public PerfilResponseDTO salvarOuAtualizarPorUsuario(Long usuarioId,
+                                                         PerfilRequestDTO dto) {
+        return perfilRepository.findByUsuarioId(usuarioId)
+                .map(perfilExistente -> {
+                    preencherDados(perfilExistente, dto);
+                    return new PerfilResponseDTO(perfilRepository.save(perfilExistente));
+                })
+                .orElseGet(() -> salvar(usuarioId, dto));
+    }
+
+    @Transactional
     public PerfilResponseDTO atualizar(Long id,
                                        PerfilRequestDTO dto) {
 
@@ -85,6 +96,27 @@ public class PerfilService {
     @Transactional
     public void excluir(Long id) {
         perfilRepository.delete(buscarPerfil(id));
+    }
+
+    @Transactional
+    public void excluirPorUsuario(Long usuarioId) {
+        PerfilModel perfil = perfilRepository
+                .findByUsuarioId(usuarioId)
+                .orElseThrow(() -> new ResponseStatusException(
+                        HttpStatus.NOT_FOUND,
+                        "Perfil não encontrado"));
+
+        perfilRepository.delete(perfil);
+    }
+
+    public PerfilResponseDTO buscarPorEmail(String email) {
+        PerfilModel perfil = perfilRepository
+                .findByUsuarioEmail(email)
+                .orElseThrow(() -> new ResponseStatusException(
+                        HttpStatus.NOT_FOUND,
+                        "Perfil não encontrado"));
+
+        return new PerfilResponseDTO(perfil);
     }
 
     private PerfilModel buscarPerfil(Long id) {
@@ -124,15 +156,5 @@ public class PerfilService {
         perfil.setNomeExibicao(dto.getNomeExibicao());
         perfil.setBio(dto.getBio());
         perfil.setAvatar(dto.getAvatar());
-    }
-        public PerfilResponseDTO buscarPorEmail(String email) {
-
-        PerfilModel perfil = perfilRepository
-                .findByUsuarioEmail(email)
-                .orElseThrow(() -> new ResponseStatusException(
-                        HttpStatus.NOT_FOUND,
-                        "Perfil não encontrado"));
-
-        return new PerfilResponseDTO(perfil);
     }
 }
