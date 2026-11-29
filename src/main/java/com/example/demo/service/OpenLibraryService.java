@@ -22,7 +22,6 @@ public class OpenLibraryService {
     private static final String BASE_URL = "https://openlibrary.org";
     private static final String USER_AGENT = "Verso/1.0 (contato: seuemail@exemplo.com)";
 
-    // Traduz as tags do catálogo para o inglês; fora do mapa, mantém o nome digitado.
     private static final Map<String, String> TRADUCOES_TAGS = Map.of(
             "fantasia", "fantasy",
             "ficção científica", "science fiction",
@@ -45,7 +44,6 @@ public class OpenLibraryService {
         });
     }
 
-    // Busca por título (padrão) ou por subject quando tipo = "tag".
     public List<LivroBuscaResponseDTO> buscarLivros(String termo, String tipo) {
 
         if (termo == null || termo.isBlank()) {
@@ -73,14 +71,13 @@ public class OpenLibraryService {
             String chaveTag = termoLimpo.toLowerCase(Locale.ROOT);
             String nomeTag = TRADUCOES_TAGS.getOrDefault(chaveTag, termoLimpo);
 
-            // Aspas mantêm o nome com mais de uma palavra junto no subject.
             nomeTag = nomeTag.matches(".*\\s+.*")
                     ? "\"" + nomeTag + "\""
                     : nomeTag;
             consulta = "subject:" + nomeTag;
         }
 
-        // Codifica o nome da tag/termo na URL sem biblioteca extra.
+       
         URI uri = UriComponentsBuilder.fromUriString(BASE_URL)
                 .path("/search.json")
                 .queryParam("q", consulta)
@@ -119,8 +116,6 @@ public class OpenLibraryService {
             );
         }
     }
-
-    // Converte um doc da API para o DTO que o front já recebe.
     private LivroBuscaResponseDTO converterLivro(OpenLibraryResponseDTO.Doc doc) {
 
         if (doc == null || doc.getTitle() == null || doc.getTitle().isBlank()) {
