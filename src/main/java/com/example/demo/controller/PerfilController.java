@@ -32,10 +32,21 @@ public class PerfilController {
     }
 
     @GetMapping("/usuario/{usuarioId}")
-    public PerfilResponseDTO buscarPorUsuario(
-            @PathVariable Long usuarioId) {
-
+    public PerfilResponseDTO buscarPorUsuario(@PathVariable Long usuarioId) {
         return perfilService.buscarPorUsuario(usuarioId);
+    }
+
+    @PutMapping("/usuario/{usuarioId}")
+    public PerfilResponseDTO salvarOuAtualizarPorUsuario(
+            @PathVariable Long usuarioId,
+            @RequestBody PerfilRequestDTO dto) {
+        return perfilService.salvarOuAtualizarPorUsuario(usuarioId, dto);
+    }
+
+    @DeleteMapping("/usuario/{usuarioId}")
+    @ResponseStatus(HttpStatus.NO_CONTENT)
+    public void excluirPorUsuario(@PathVariable Long usuarioId) {
+        perfilService.excluirPorUsuario(usuarioId);
     }
 
     @GetMapping("/me")
@@ -49,16 +60,13 @@ public class PerfilController {
             @RequestBody PerfilRequestDTO dto) {
 
         PerfilResponseDTO perfil = meuPerfil(principal);
-
         return perfilService.atualizar(perfil.getId(), dto);
     }
 
     @DeleteMapping("/me")
     @ResponseStatus(HttpStatus.NO_CONTENT)
     public void excluir(Principal principal) {
-
         PerfilResponseDTO perfil = meuPerfil(principal);
-
         perfilService.excluir(perfil.getId());
     }
 
