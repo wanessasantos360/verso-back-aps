@@ -20,4 +20,6 @@ public class LivroBuscaResponseDTO {
     private String descricao;
     private String capa;
     private List<String> categorias;
+    private List<String> isbn;
+    private Integer anoPublicacao;
 }

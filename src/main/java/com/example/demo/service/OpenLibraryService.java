@@ -130,13 +130,21 @@ public class OpenLibraryService {
                 ? null
                 : "https://covers.openlibrary.org/b/id/" + doc.getCoverI() + "-L.jpg";
 
+        List<String> isbns = doc.getIsbn() == null
+                ? List.of()
+                : doc.getIsbn().stream()
+                        .filter(isbn -> isbn != null && !isbn.isBlank())
+                        .toList();
+
         return new LivroBuscaResponseDTO(
                 doc.getKey(),
                 doc.getTitle(),
                 autor,
                 null,
                 capa,
-                List.of()
+                List.of(),
+                isbns,
+                doc.getFirstPublishYear()
         );
     }
 }
