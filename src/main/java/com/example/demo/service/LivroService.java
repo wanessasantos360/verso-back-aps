@@ -6,6 +6,7 @@ import com.example.demo.model.LivroModel;
 import com.example.demo.repository.LivroRepository;
 import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.server.ResponseStatusException;
 
 import java.util.List;
@@ -42,6 +43,7 @@ public class LivroService {
         return new LivroResponseDTO(livroRepository.save(livro));
     }
 
+    @Transactional
     public void excluir(Long id) {
         livroRepository.delete(buscarLivro(id));
     }
