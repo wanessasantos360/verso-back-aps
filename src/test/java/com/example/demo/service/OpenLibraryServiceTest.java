@@ -1,12 +1,16 @@
 package com.example.demo.service;
 
+import com.example.demo.config.OpenLibraryConfig;
 import com.example.demo.dto.LivroBuscaResponseDTO;
+import com.example.demo.service.busca.CatalogoLivros;
+import com.example.demo.service.busca.CatalogoLivrosCacheProxy;
+import com.example.demo.service.busca.EstrategiaBuscaFactory;
+import com.example.demo.service.busca.OpenLibraryCatalogo;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.springframework.http.HttpMethod;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.MediaType;
-import org.springframework.test.util.ReflectionTestUtils;
 import org.springframework.test.web.client.ExpectedCount;
 import org.springframework.test.web.client.MockRestServiceServer;
 import org.springframework.test.web.client.RequestMatcher;
@@ -15,6 +19,8 @@ import org.springframework.web.client.RestTemplate;
 
 import java.net.ConnectException;
 import java.net.SocketTimeoutException;
+import java.time.Clock;
+import java.time.Duration;
 import java.util.List;
 
 import static com.example.demo.support.StatusAssertions.assertStatus;
@@ -38,11 +44,14 @@ class OpenLibraryServiceTest {
     private OpenLibraryService service;
     private MockRestServiceServer servidor;
 
+    /** Monta o mesmo grafo de objetos do OpenLibraryConfig, trocando só a rede pelo servidor simulado. */
     @BeforeEach
     void setUp() {
-        service = new OpenLibraryService();
-        RestTemplate restTemplate = (RestTemplate) ReflectionTestUtils.getField(service, "restTemplate");
+        RestTemplate restTemplate = new OpenLibraryConfig().openLibraryRestTemplate();
         servidor = MockRestServiceServer.bindTo(restTemplate).build();
+        CatalogoLivros catalogo = new CatalogoLivrosCacheProxy(
+                new OpenLibraryCatalogo(restTemplate), Duration.ofMinutes(10), Clock.systemUTC());
+        service = new OpenLibraryService(new EstrategiaBuscaFactory(), catalogo);
     }
 
     // ---------- validação da entrada ----------
